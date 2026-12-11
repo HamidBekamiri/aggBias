@@ -1,13 +1,47 @@
 # aggBias
 
-An R package for selecting industry groups with low
+R and Python libraries for selecting industry groups with low
 input-output aggregation bias.
 
-Version **0.2.0** adds sector-count selection, diagnostic plots, and a fix for
-closed-block labels in supplied starting partitions. Uses standard R packages
-only; no additional runtime packages are required.
+R and Python version **0.2.0** include sector-count selection, diagnostic plots,
+and a fix for closed-block labels in supplied starting partitions. R uses
+standard R packages only. Python requires NumPy, with optional Matplotlib plots.
 
-## Installation
+## Python and a full example using the supplied data
+
+From a checkout of this repository:
+
+```sh
+python3 -m pip install './python[plot]'
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 examples/python_us.py
+```
+
+Or install the tagged Python version directly:
+
+```sh
+python3 -m pip install 'agg-bias[plot] @ git+https://github.com/HamidBekamiri/aggBias.git@python-v0.2.0#subdirectory=python'
+```
+
+The [full example](examples/python_us.py) reads all 71 industries from the
+[supplied US table](data/README.md), searches K=2..12 with the same ten-start
+budget at every K, suggests an elbow, and exports aggregate flows, final demand,
+group assignments, shock responses and plots. It also demonstrates exact-shock
+optimization, priorities and hard constraints. See the [walkthrough and recorded
+results](examples/python_us_output/README.md) and [Python API documentation](python/README.md).
+
+![US-data Python diagnostics](examples/python_us_output/diagnostics.png)
+
+With the included settings the heuristic suggests K=4. This is a result for the
+tested K range, neutral shock assumptions and search effort, not a confirmed
+economic optimum. The raw frontier has an increase at K=10; additional search
+could change the curve or recommendation. R and Python use different random
+generators and need not find identical groupings.
+
+The [Python release files](releases/python-v0.2.0) include a wheel, source
+distribution, and an example bundle with data and recorded outputs. Distribution
+is through GitHub; this update does not publish to PyPI.
+
+## R installation
 
 Install the development version from GitHub:
 

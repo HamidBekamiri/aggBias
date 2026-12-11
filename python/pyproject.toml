@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agg-bias"
+version = "0.2.0"
+description = "Shock-aware input-output aggregation bias and partition search"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["numpy>=1.23"]
+
+[project.optional-dependencies]
+plot = ["matplotlib>=3.5"]
+
+[project.urls]
+Repository = "https://github.com/HamidBekamiri/aggBias"
+
+[tool.setuptools.packages.find]
+where = ["src"]

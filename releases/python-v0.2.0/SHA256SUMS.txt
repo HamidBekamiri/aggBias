@@ -1,0 +1,3 @@
+2ccb53c84e0d2f7d6e3fe6c7a22f55d13832e1477c05b2b791e939917a2069b9  agg_bias-0.2.0-py3-none-any.whl
+f99bb267f1c9ffc4e07ee99351880a51ab4a79cf98bc7852a6802b70327209cb  agg_bias-0.2.0.tar.gz
+dfb6acba3044f383b3d5f396f0a12965a16f060c7beb120b4c50595823f4b2a1  agg-bias-python-0.2.0-example.zip
