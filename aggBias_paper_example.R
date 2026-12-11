@@ -4,7 +4,7 @@
 
 if (!requireNamespace("aggBias", quietly = TRUE)) {
   if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")
-  remotes::install_github("HamidBekamiri/aggBias", upgrade = "never")
+  remotes::install_github("HamidBekamiri/aggBias", subdir = "aggBias", upgrade = "never")
 }
 library(aggBias)
 

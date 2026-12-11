@@ -11,6 +11,7 @@ if (!requireNamespace("remotes", quietly = TRUE)) {
 # 2. Install aggBias from GitHub
 remotes::install_github(
   "HamidBekamiri/aggBias",
+  subdir = "aggBias",
   dependencies = TRUE,
   upgrade = "never",
   force = TRUE

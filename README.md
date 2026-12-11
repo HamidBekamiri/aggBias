@@ -3,13 +3,17 @@
 An R package for selecting industry groups with low
 input-output aggregation bias.
 
+Version **0.2.0** adds sector-count selection, diagnostic plots, and a fix for
+closed-block labels in supplied starting partitions. Uses standard R packages
+only; no additional runtime packages are required.
+
 ## Installation
 
 Install the development version from GitHub:
 
 ```r
 install.packages("remotes")
-remotes::install_github("HamidBekamiri/aggBias")
+remotes::install_github("HamidBekamiri/aggBias", subdir = "aggBias")
 ```
 
 Load the package:
@@ -18,11 +22,91 @@ Load the package:
 library(aggBias)
 ```
 
+To install this exact version, add `ref = "v0.2.0"` to `install_github()`.
+Alternatively download [aggBias_0.2.0.tar.gz](releases/v0.2.0/aggBias_0.2.0.tar.gz)
+and run `R CMD INSTALL aggBias_0.2.0.tar.gz`.
+
 ## Overview
 
 aggBias provides tools for evaluating input-output
 aggregation bias and selecting industry groupings
 that reduce information loss during aggregation.
+
+Rows of the transaction matrix are suppliers and columns are purchasers.
+Final demand and shocks are in monetary levels. RMS bias is in those same units,
+not percent. If shock moments are omitted, the package uses zero mean and
+covariance `diag(f^2)`. Supply `mu` and `covariance` for a shock-informed analysis.
+
+## Choose the number of aggregate sectors
+
+The number of sectors is a user choice; 10 is not a package default. Search
+several sector counts with the same settings, then inspect an elbow or impose
+an acceptable bias limit:
+
+```r
+Z <- matrix(c(10,2,1,3,12,2,1,3,8), 3, byrow = TRUE)
+model <- io_model(Z, c(20,25,15))
+
+front <- aggregation_frontier(model, ks = 1:3,
+                              n_random = 50, max_pass = 20, seed = 1)
+choice <- select_aggregation_level(front)
+choice$k
+choice$reason
+
+plot(front, selection = choice)
+plot(front, type = "gain", selection = choice)
+if (!is.null(choice$fit)) plot(choice$fit)
+
+# Smallest tested K meeting an RMS bias limit in the input monetary units:
+limited <- select_aggregation_level(front, "threshold", max_bias = 0.5)
+```
+
+For a larger model, change `ks` to the desired range, for example `2:20` for a
+model with at least 20 industries. Keep the same search settings and shock
+moments for every K.
+
+The elbow is the largest normalized gap below the line joining the first and
+last frontier points, accounting for actual K spacing. The default minimum gap
+is 5% of the endpoint bias reduction (`min_strength = 0.05`). The selector returns
+`k = NA` and `fit = NULL` if there is no clear elbow; threshold selection also
+returns NA when no tested K meets the limit.
+
+This is a heuristic balance of model size and bias. The result depends on the
+tested K range, shock moments and local search effort. It is not a guarantee of
+the globally best partition or an economically optimal sector count. Raw results
+are used rather than cumulative minima. Inspect `choice$nonmonotone` and any
+negative marginal gains; stronger search may change the result. The supplied
+paper's preliminary Danish elbow around four sectors does not determine the
+answer for other data.
+
+## Diagnostic plots and example
+
+- `plot(front)` shows RMS bias against the tested number of sectors.
+- `plot(front, type = "gain")` shows percentage reductions between adjacent
+  tested sector counts, including negative gains when they occur.
+- `plot(choice$fit)` shows every start's search history. Solid endpoints mean
+  convergence; crosses mean the pass limit was reached.
+
+Plots use base R graphics and can be saved using `png()` or `pdf()`.
+The complete [synthetic example](examples/choose_sector_count.R) exports
+the frontier, selected grouping, and a three-panel PNG/PDF. After installation,
+run `Rscript examples/choose_sector_count.R` from this repository's root.
+
+![Synthetic aggregation frontier and search diagnostics](examples/frontier_demo/frontier_diagnostics.png)
+
+The synthetic example is illustrative, not an estimate for the US or Denmark.
+The existing [CSV example](example/README.md) remains available.
+
+## Version 0.2.0 downloads and validation
+
+- [Source package](releases/v0.2.0/aggBias_0.2.0.tar.gz)
+- [Complete release bundle](releases/v0.2.0/aggBias-0.2.0-release.zip)
+- [Release notes](releases/v0.2.0/RELEASE.md) and [SHA-256 checksums](releases/v0.2.0/SHA256SUMS.txt)
+- [R CMD check log](releases/v0.2.0/00check.log): Status OK on R 3.6.3,
+  including original method tests and new selector/plot regression tests.
+
+To check from source, run `R CMD build aggBias` followed by
+`R CMD check --no-manual aggBias_0.2.0.tar.gz`.
 
 ## Citation
 
@@ -32,4 +116,5 @@ methodological publication.
 
 ## License
 
-See the LICENSE file for licensing information.
+See [aggBias/LICENSE](aggBias/LICENSE). The existing research-package maintainer
+metadata and all-rights-retained license are preserved.

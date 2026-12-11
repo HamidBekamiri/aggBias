@@ -103,6 +103,8 @@ optimize_aggregation <- function(model, k, mu=NULL, covariance=NULL,
   if (!length(starts)) stop("Provide starts or n_random > 0")
   runs <- lapply(starts, function(a) {
     if (!.finite(a) || length(a) != n || !setequal(a, seq_len(k)) || !valid(a)) stop("Invalid starting partition")
+    # Supplied starts need not label closed blocks 1..p.
+    movable_groups <- setdiff(seq_len(k), vapply(closed, function(b) a[b[1]], numeric(1)))
     loss <- expected_bias(model, a, mu, covariance, weights); history <- loss
     for (pass in seq_len(max_pass)) {
       improved <- FALSE
@@ -110,7 +112,7 @@ optimize_aggregation <- function(model, k, mu=NULL, covariance=NULL,
         old <- a[unit[1]]
         if (sum(a == old) == length(unit)) next
         target <- old
-        for (g in setdiff(groups, old)) {
+        for (g in setdiff(movable_groups, old)) {
           trial <- a; trial[unit] <- g
           if (!valid(trial)) next
           value <- expected_bias(model, trial, mu, covariance, weights)
@@ -124,7 +126,8 @@ optimize_aggregation <- function(model, k, mu=NULL, covariance=NULL,
     list(group=a, loss=loss, converged=!improved, passes=pass, history=history)
   })
   best <- runs[[which.min(vapply(runs, function(r) r$loss, numeric(1)))]]
-  list(group=best$group, loss=best$loss, rms_bias=sqrt(best$loss), runs=runs)
+  structure(list(group=best$group, loss=best$loss, rms_bias=sqrt(best$loss), runs=runs),
+            class="agg_bias_fit")
 }
 
 aggregation_frontier <- function(model, ks, mu=NULL, covariance=NULL, ...) {
@@ -134,5 +137,7 @@ aggregation_frontier <- function(model, ks, mu=NULL, covariance=NULL, ...) {
   rms <- vapply(fits, function(f) f$rms_bias, numeric(1))
   previous <- rms[-length(rms)]
   gain <- c(NA_real_, ifelse(previous == 0, NA_real_, 100 * (previous-rms[-1])/previous))
-  list(table=data.frame(k=ks, rms_bias=rms, best_so_far=cummin(rms), marginal_gain_pct=gain), fits=fits)
+  structure(list(table=data.frame(k=ks, rms_bias=rms, best_so_far=cummin(rms),
+                                 marginal_gain_pct=gain), fits=fits),
+            class="agg_bias_frontier")
 }
