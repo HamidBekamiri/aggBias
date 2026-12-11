@@ -1,0 +1,72 @@
+code,industry,group
+111CA,Farms,2
+113FF,"Forestry, fishing, and related activities",2
+211,Oil and gas extraction,2
+212,"Mining, except oil and gas",3
+213,Support activities for mining,4
+22,Utilities,3
+23,Construction,1
+321,Wood products,3
+327,Nonmetallic mineral products,2
+331,Primary metals,2
+332,Fabricated metal products,2
+333,Machinery,1
+334,Computer and electronic products,4
+335,"Electrical equipment, appliances, and components",3
+3361MV,"Motor vehicles, bodies and trailers, and parts",4
+3364OT,Other transportation equipment,4
+337,Furniture and related products,3
+339,Miscellaneous manufacturing,3
+311FT,Food and beverage and tobacco products,4
+313TT,Textile mills and textile product mills,4
+315AL,Apparel and leather and allied products,3
+322,Paper products,3
+323,Printing and related support activities,4
+324,Petroleum and coal products,4
+325,Chemical products,3
+326,Plastics and rubber products,2
+42,Wholesale trade,4
+441,Motor vehicle and parts dealers,1
+445,Food and beverage stores,4
+452,General merchandise stores,1
+4A0,Other retail,1
+481,Air transportation,1
+482,Rail transportation,3
+483,Water transportation,4
+484,Truck transportation,4
+485,Transit and ground passenger transportation,4
+486,Pipeline transportation,3
+487OS,Other transportation and support activities,2
+493,Warehousing and storage,2
+511,"Publishing industries, except internet (includes software)",4
+512,Motion picture and sound recording industries,3
+513,Broadcasting and telecommunications,4
+514,"Data processing, internet publishing, and other information services",3
+521CI,"Federal Reserve banks, credit intermediation, and related activities",3
+523,"Securities, commodity contracts, and investments",4
+524,Insurance carriers and related activities,3
+525,"Funds, trusts, and other financial vehicles",1
+HS,Housing,1
+ORE,Other real estate,2
+532RL,Rental and leasing services and lessors of intangible assets,2
+5411,Legal services,3
+5415,Computer systems design and related services,4
+5412OP,"Miscellaneous professional, scientific, and technical services",3
+55,Management of companies and enterprises,2
+561,Administrative and support services,2
+562,Waste management and remediation services,2
+61,Educational services,1
+621,Ambulatory health care services,1
+622,Hospitals,1
+623,Nursing and residential care facilities,4
+624,Social assistance,1
+711AS,"Performing arts, spectator sports, museums, and related activities",4
+713,"Amusements, gambling, and recreation industries",4
+721,Accommodation,4
+722,Food services and drinking places,4
+81,"Other services, except government",4
+GFGD,Federal general government (defense),1
+GFGN,Federal general government (nondefense),1
+GFE,Federal government enterprises,2
+GSLG,State and local general government,1
+GSLE,State and local government enterprises,4

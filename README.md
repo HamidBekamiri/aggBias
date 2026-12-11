@@ -3,7 +3,8 @@
 R and Python libraries for selecting industry groups with low
 input-output aggregation bias.
 
-R and Python version **0.2.0** include sector-count selection, diagnostic plots,
+R and Python version **0.3.0** include quantity and Leontief price models,
+sector-count selection, diagnostic plots,
 and a fix for closed-block labels in supplied starting partitions. R uses
 standard R packages only. Python requires NumPy, with optional Matplotlib plots.
 
@@ -19,7 +20,7 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 examples/python_us.py
 Or install the tagged Python version directly:
 
 ```sh
-python3 -m pip install 'agg-bias[plot] @ git+https://github.com/HamidBekamiri/aggBias.git@python-v0.2.0#subdirectory=python'
+python3 -m pip install 'agg-bias[plot] @ git+https://github.com/HamidBekamiri/aggBias.git@python-v0.3.0#subdirectory=python'
 ```
 
 The [full example](examples/python_us.py) reads all 71 industries from the
@@ -37,9 +38,54 @@ economic optimum. The raw frontier has an increase at K=10; additional search
 could change the curve or recommendation. R and Python use different random
 generators and need not find identical groupings.
 
-The [Python release files](releases/python-v0.2.0) include a wheel, source
+The [version 0.3.0 release files](releases/v0.3.0) include R/Python packages and
+the price-model comparison. The earlier [Python 0.2.0 files](releases/python-v0.2.0) include a wheel, source
 distribution, and an example bundle with data and recorded outputs. Distribution
 is through GitHub; this update does not publish to PyPI.
+
+## Optimize aggregation for a price model
+
+Version 0.3.0 adds a price-specific objective, search frontier and elbow using
+the same table Z and final demand f:
+
+```python
+from agg_bias import PriceModel, frontier, select_aggregation_level, plot_frontier
+
+price = PriceModel(Z, f, shock_sd=0.01)
+price_front = frontier(price, range(2, 13), n_random=10, max_pass=20, seed=123)
+choice = select_aggregation_level(price_front)
+plot_frontier(price_front, selection=choice)
+```
+
+The R equivalents are `price_model(Z, f)`, `aggregation_frontier(price, 2:12, ...)`,
+`select_aggregation_level()` and `plot()`. Price shocks change primary-input
+costs per unit of output. Industry prices respond as `L' delta_v`; sector cost
+shocks and prices use baseline-output weights. The objective values sector
+price-response errors at baseline output, so its RMS is in monetary units,
+not percent. Default shocks have mean zero and covariance `0.01^2 I`.
+See [the Python price API](python/README.md#price-model-select-groups-and-k-for-price-response-accuracy)
+and `help("price_model", package="aggBias")` in R for exact shock conventions.
+
+Run the complete supplied-data comparison:
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 examples/python_price_us.py
+Rscript examples/R_price_us.R
+```
+
+The [price-model walkthrough](examples/python_price_us_output/README.md) includes
+both frontiers, groupings, a fixed-K cross-evaluation, illustrative utility-cost
+shock responses, exports and plots. In the recorded Python run both elbows
+suggest K=4, while their partitions differ. Under the same cost-shock process,
+RMS monetary price-response bias falls from 30.47 for the quantity grouping to
+9.08 billion USD for the price grouping. Its quantity performance is worse under
+the default demand-shock process. These are local search results for the tested
+settings; the preferred K and grouping can change with shocks or search effort.
+The [recorded R price run](examples/R_price_us_output/README.md) suggests K=5
+with its random starts at the same budget. The price equations match in shared
+tests; language-specific random searches need not find identical elbows.
+
+![Price-model comparison](examples/python_price_us_output/diagnostics.png)
 
 ## R installation
 
@@ -56,9 +102,9 @@ Load the package:
 library(aggBias)
 ```
 
-To install this exact version, add `ref = "v0.2.0"` to `install_github()`.
-Alternatively download [aggBias_0.2.0.tar.gz](releases/v0.2.0/aggBias_0.2.0.tar.gz)
-and run `R CMD INSTALL aggBias_0.2.0.tar.gz`.
+To install this exact version, add `ref = "v0.3.0"` to `install_github()`.
+Alternatively download [aggBias_0.3.0.tar.gz](releases/v0.3.0/aggBias_0.3.0.tar.gz)
+and run `R CMD INSTALL aggBias_0.3.0.tar.gz`.
 
 ## Overview
 
@@ -131,16 +177,19 @@ run `Rscript examples/choose_sector_count.R` from this repository's root.
 The synthetic example is illustrative, not an estimate for the US or Denmark.
 The existing [CSV example](example/README.md) remains available.
 
-## Version 0.2.0 downloads and validation
+## Version 0.3.0 downloads and validation
 
-- [Source package](releases/v0.2.0/aggBias_0.2.0.tar.gz)
-- [Complete release bundle](releases/v0.2.0/aggBias-0.2.0-release.zip)
-- [Release notes](releases/v0.2.0/RELEASE.md) and [SHA-256 checksums](releases/v0.2.0/SHA256SUMS.txt)
-- [R CMD check log](releases/v0.2.0/00check.log): Status OK on R 3.6.3,
-  including original method tests and new selector/plot regression tests.
+- [R source package](releases/v0.3.0/aggBias_0.3.0.tar.gz)
+- [Python wheel](releases/v0.3.0/agg_bias-0.3.0-py3-none-any.whl) and [source archive](releases/v0.3.0/agg_bias-0.3.0.tar.gz)
+- [Complete price-model example bundle](releases/v0.3.0/aggBias-0.3.0-price-example.zip)
+- [Release notes](releases/v0.3.0/RELEASE.md) and [SHA-256 checksums](releases/v0.3.0/SHA256SUMS.txt)
+- [R CMD check log](releases/v0.3.0/00check.log): Status OK on R 3.6.3.
+  All 12 Python tests pass from an isolated wheel installation. Tests include
+  independent price equations, a shared R/Python numerical fixture, exact moment
+  averaging, weights, constraints, units and price-index preservation.
 
 To check from source, run `R CMD build aggBias` followed by
-`R CMD check --no-manual aggBias_0.2.0.tar.gz`.
+`R CMD check --no-manual aggBias_0.3.0.tar.gz`.
 
 ## Citation
 

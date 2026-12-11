@@ -7,9 +7,9 @@
   tolerance = 1e-9, weights = NULL, closed = list(),
   must_link = list(), cannot_link = list())}
 \arguments{
-\item{model}{An io_model result.}
-\item{mu}{Mean level shock; NULL uses zero.}
-\item{covariance}{Shock covariance; NULL uses diag(f squared).}
+\item{model}{An io_model or price_model result. The search minimizes the corresponding quantity or monetary price-response bias.}
+\item{mu}{Mean final-demand shock for quantity models, mean unit-cost shock for price models. NULL uses zero.}
+\item{covariance}{Shock covariance; NULL uses the model's default. See price_model.}
 \item{weights}{Nonnegative industry priorities; group weight is maximum member priority.}
 \item{k}{Number of nonempty groups.}
 \item{starts}{List of feasible partitions labelled 1 through k.}

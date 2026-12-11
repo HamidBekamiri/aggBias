@@ -1,0 +1,8 @@
+Role: selected price elbow
+Suggested K: 5
+Compared at K: 5
+Selection: Largest normalized gap below the endpoint chord
+Search: 10 starts; 20 passes; seed 123
+Price shocks: zero mean, covariance 0.01^2 I; unit-cost changes.
+Quantity shocks: zero mean, covariance diag(f^2); monetary demand changes.
+Cross-evaluation magnitudes across different shock distributions are not accuracy rankings.

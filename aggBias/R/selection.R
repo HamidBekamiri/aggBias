@@ -56,8 +56,9 @@ plot.agg_bias_frontier <- function(x, type=c("bias", "gain"), selection=NULL,
   if (!is.null(selection) && (!is.list(selection) || length(selection$k) != 1L ||
       (!is.na(selection$k) && !selection$k %in% d$k))) stop("selection must refer to a tested K")
   if (type == "bias") {
-    if (is.null(main)) main <- "Aggregation bias frontier"
-    if (is.null(ylab)) ylab <- "RMS aggregation bias (input units)"
+    price <- identical(x$model_type, "price")
+    if (is.null(main)) main <- if (price) "Price-model aggregation bias frontier" else "Aggregation bias frontier"
+    if (is.null(ylab)) ylab <- if (price) "RMS price-response bias (monetary units)" else "RMS aggregation bias (input units)"
     graphics::plot(d$k, d$rms_bias, type="b", pch=19, col="#2166AC",
                    main=main, xlab=xlab, ylab=ylab, ...)
     if (!is.null(selection$max_bias)) graphics::abline(h=selection$max_bias, lty=3, col="grey40")
@@ -82,9 +83,11 @@ plot.agg_bias_frontier <- function(x, type=c("bias", "gain"), selection=NULL,
 }
 
 plot.agg_bias_fit <- function(x, main="Search convergence", xlab="Completed search passes",
-                              ylab="RMS aggregation bias (input units)",
+                              ylab=NULL,
                               legend=length(x$runs) <= 8L, ...) {
   histories <- lapply(x$runs, function(run) sqrt(run$history))
+  if (is.null(ylab)) ylab <- if (identical(x$model_type, "price"))
+    "RMS price-response bias (monetary units)" else "RMS aggregation bias (input units)"
   if (!length(histories) || any(lengths(histories) == 0L) ||
       !all(vapply(histories, .finite, logical(1)))) stop("fit has invalid search histories")
   colors <- grDevices::rainbow(length(histories), start=0.55, end=0.95)

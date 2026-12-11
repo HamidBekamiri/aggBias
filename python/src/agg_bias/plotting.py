@@ -21,6 +21,7 @@ def plot_frontier(frontier, *, type="bias", selection=None, ax=None):
     if type not in ("bias", "gain"):
         raise ValueError("type must be 'bias' or 'gain'")
     rows = _frontier_rows(frontier)
+    price = all(r.get("model_type") == "price" for r in rows)
     ks = np.array([r["k"] for r in rows])
     bias = np.array([r["rms_bias"] for r in rows])
     if selection is not None and selection["k"] is not None and selection["k"] not in ks:
@@ -29,6 +30,8 @@ def plot_frontier(frontier, *, type="bias", selection=None, ax=None):
     if type == "bias":
         ax.plot(ks, bias, "o-", color="#2166AC")
         ax.set(title="Aggregation bias frontier", ylabel="RMS aggregation bias (input units)")
+        if price:
+            ax.set(title="Price-model aggregation bias frontier", ylabel="RMS price-response bias (monetary units)")
         if selection is not None and selection.get("max_bias") is not None:
             ax.axhline(selection["max_bias"], color="0.4", linestyle=":")
     else:
@@ -64,6 +67,8 @@ def plot_search(fit, *, ax=None, legend=None):
         ax.plot(len(y) - 1, y[-1], "o" if run["converged"] else "x", color=line.get_color())
     ax.set(title="Search convergence", xlabel="Completed search passes",
            ylabel="RMS aggregation bias (input units)")
+    if fit.get("model_type") == "price":
+        ax.set(title="Price-model search convergence", ylabel="RMS price-response bias (monetary units)")
     ax.text(0.98, 0.98, "Endpoint: circle = converged; cross = pass limit",
             transform=ax.transAxes, fontsize=8, ha="right", va="top",
             bbox=dict(facecolor="white", edgecolor="none", alpha=0.85))

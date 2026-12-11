@@ -1,0 +1,62 @@
+{
+  "package_version": "0.3.0",
+  "industries": 71,
+  "data_sha256": "22d3a4cda1878fc41e8b830a7e82b1cd1585233e662a94dc3ff9159caa61ab76",
+  "ks": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "search_settings": {
+    "n_random": 10,
+    "max_pass": 20,
+    "seed": 123
+  },
+  "price_shocks": {
+    "mean": 0,
+    "covariance": "shock_sd^2 * identity",
+    "shock_sd": 0.01,
+    "units": "primary-input cost change per unit of output"
+  },
+  "quantity_shocks": {
+    "mean": 0,
+    "covariance": "diag(final_demand^2)",
+    "units": "billion USD"
+  },
+  "quantity_selected_k": 4,
+  "price_selected_k": 4,
+  "price_selection_reason": "Largest normalized gap below the endpoint chord",
+  "comparison_k": 4,
+  "comparison_role": "selected price elbow",
+  "cross_evaluation": [
+    {
+      "grouping": "quantity",
+      "k": 4,
+      "quantity_rms": 362.48569612546453,
+      "price_rms": 30.467572402536355
+    },
+    {
+      "grouping": "price",
+      "k": 4,
+      "quantity_rms": 1068.4330678732663,
+      "price_rms": 9.081350773900716
+    }
+  ],
+  "pairwise_grouping_disagreement": 0.4619718309859155,
+  "price_frontier_nonmonotone": false,
+  "quantity_frontier_nonmonotone": true,
+  "illustrative_shock_industry": "22",
+  "illustrative_unit_cost_change": 0.01,
+  "illustrative_monetary_bias_share_pct": 6.324603304242052,
+  "final_demand_price_index_change_pct": 0.02039515615041427,
+  "aggregate_price_index_difference": 8.131516293641283e-20,
+  "elapsed_seconds": 143.35817155602854
+}

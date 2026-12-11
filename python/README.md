@@ -1,4 +1,4 @@
-# agg-bias 0.2.0 (Python)
+# agg-bias 0.3.0 (Python)
 
 Input-output aggregation with shock-aware bias, constrained multistart search,
 sector-count selection, and diagnostic plots. NumPy is required; Matplotlib is
@@ -15,7 +15,7 @@ python3 -m pip install './python[plot]'
 Or install the tagged Python release directly:
 
 ```sh
-python3 -m pip install 'agg-bias[plot] @ git+https://github.com/HamidBekamiri/aggBias.git@python-v0.2.0#subdirectory=python'
+python3 -m pip install 'agg-bias[plot] @ git+https://github.com/HamidBekamiri/aggBias.git@python-v0.3.0#subdirectory=python'
 ```
 
 For numerical calculations without plots, omit `[plot]`. This package is
@@ -51,6 +51,8 @@ permuted). RMS bias is approximately 0.3874631. Aggregated flows are
 | Function | Input and output |
 | --- | --- |
 | `IOModel(Z, f)` | Validates flows and demand; stores output `x`, coefficients `A`, and Leontief inverse `L`. |
+| `PriceModel(Z, f, shock_sd=0.01)` | Leontief price model; same baseline, output-weighted aggregation and unit-cost shocks. |
+| `price.price_response(shocks, group=None, aggregated=False, monetary=False)` | Detailed, output-weighted detailed, or coarse price changes; optional valuation at baseline output. |
 | `make_G(group)` | Group labels to a membership matrix; columns use sorted labels. |
 | `model.aggregate(group)` | Returns the group-level IOModel. |
 | `model.bias_matrix(group)` | Returns `G.T @ L - L_aggregate @ G.T`. |
@@ -86,11 +88,71 @@ choice = select_aggregation_level(results, 'threshold', max_bias=1.0)
 This also returns None if the limit is unmet. Bias is in input monetary units,
 not a percent. Marginal gains compare adjacent tested K, which may be nonconsecutive.
 
+## Price model: select groups and K for price-response accuracy
+
+```python
+from agg_bias import PriceModel, frontier, select_aggregation_level, plot_frontier
+
+price = PriceModel(model.Z, model.f, shock_sd=0.01)
+price_front = frontier(price, range(1, 4), n_random=20, max_pass=20, seed=1)
+price_choice = select_aggregation_level(price_front)
+print(price_choice['k'], price_choice['reason'])
+plot_frontier(price_front, selection=price_choice)
+print(price.price_response([0.01, 0, 0]))  # fractional price changes
+```
+
+The price response is `delta_p = L.T @ delta_v`, where `delta_v` changes primary
+input costs per unit of output. Baseline prices equal one; an input shock of
+0.01 is a cost increase of one percent of baseline output price. Multiply price
+responses by 100 for percentage changes. Quantities, technical coefficients and
+imported-input prices are held fixed.
+
+For grouping G, let `Dx=diag(x)`, `DX=diag(G.T @ x)`, and
+`W=inv(DX) @ G.T @ Dx`. Sector cost shocks are `W @ delta_v`, not sums.
+Detailed sector prices are `W @ L.T @ delta_v`; coarse prices are
+`L_aggregate.T @ W @ delta_v`. The monetary bias operator is
+`M=G.T @ Dx @ L.T - DX @ L_aggregate.T @ W`.
+
+The same expected squared bias formula and optimizer operate on M. The price
+default is mean zero and covariance `shock_sd**2 * I`, following the manuscript's
+independent unit-cost shock benchmark. Supplied means/covariances must also be
+in unit-cost units. Omitting covariance retains that default even when mu is
+given. For one known shock, use `mu=shock` and explicitly zero covariance.
+`bias_share` compares monetary price-response errors to the detailed monetary
+response; zero responses return NaN. `aggregate()` preserves PriceModel and
+shock_sd. `price_response(..., monetary=True)` gives responses valued at baseline
+output rather than fractional prices.
+
+The quantity and price models generally prefer different partitions and can
+suggest different K. Compare groupings within each objective under the same
+shock distribution. Raw quantity and price RMS scores under different shock
+assumptions are not a common accuracy ranking. A final-demand-weighted price
+index can be preserved exactly while sector prices still have aggregation bias.
+
+The implementation follows the US unit-cost price equations in the supplied
+manuscript, including output weighting. The equivalent level-cost/Ghosh
+representation uses dollar cost changes `Dx @ delta_v`; its moments must be
+transformed as well. Simply transposing L inside the quantity objective would
+use the wrong shock aggregation and units.
+
+For the complete 71-industry comparison, run:
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 examples/python_price_us.py
+```
+
+It computes both frontiers with the same settings, selects their elbows,
+cross-evaluates both groupings at the price-selected K, applies an illustrative
+1% unit-cost increase to utilities, and exports groupings, flows, price responses,
+search diagnostics and six-panel PNG/PDF plots. If no price elbow is found, the
+summary keeps `price_selected_k=null` and clearly labels an illustration fit.
+
 ## Shock information and constraints
 
-The neutral default uses `mu=0`, `covariance=diag(f**2)`. Supply both estimated
-moments for shock-informed analysis; a single table does not supply a historical
-shock distribution. For one known shock, use that shock as `mu` and explicitly
+The quantity default uses `mu=0`, `covariance=diag(f**2)`. The PriceModel default
+instead uses unit-cost moments as explained above. Supply both estimated moments
+for shock-informed analysis; a single table does not supply a historical shock
+distribution. For one known shock, use that shock as `mu` and explicitly
 zero covariance. Omitting covariance always uses the neutral default.
 
 ```python

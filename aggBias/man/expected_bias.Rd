@@ -5,9 +5,9 @@
 \usage{expected_bias(model, group, mu = NULL, covariance = NULL, weights = NULL)}
 \arguments{
 \item{group}{Industry group labels; columns follow sorted unique labels.}
-\item{model}{An io_model result.}
-\item{mu}{Mean level shock; NULL uses zero.}
-\item{covariance}{Shock covariance; NULL uses diag(f squared).}
+\item{model}{An io_model or price_model result.}
+\item{mu}{Mean shock; monetary final-demand changes for quantity models, unit-cost changes for price models. NULL uses zero.}
+\item{covariance}{Shock covariance; NULL uses diag(f squared) for quantity models or shock_sd squared times the identity for price models.}
 \item{weights}{Nonnegative industry priorities; group weight is maximum member priority.}
 }
 \value{A nonnegative scalar expected squared error.}

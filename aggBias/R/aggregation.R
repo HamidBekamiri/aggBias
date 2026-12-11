@@ -10,7 +10,17 @@ io_model <- function(Z, f) {
   if (any(x <= 0)) stop("Baseline output must be positive")
   A <- sweep(Z, 2, x, "/")
   L <- solve(diag(n) - A)
-  structure(list(Z=Z, f=f, x=x, A=A, L=L, n=n), class="agg_bias_io")
+  structure(list(Z=Z, f=f, x=x, A=A, L=L, n=n, model_type="quantity"), class="agg_bias_io")
+}
+
+price_model <- function(Z, f, shock_sd=0.01) {
+  if (!.finite(shock_sd) || length(shock_sd) != 1L || shock_sd < 0)
+    stop("shock_sd must be finite and nonnegative")
+  model <- io_model(Z, f)
+  model$model_type <- "price"
+  model$shock_sd <- shock_sd
+  class(model) <- c("agg_bias_price", "agg_bias_io")
+  model
 }
 
 make_G <- function(group) {
@@ -23,38 +33,74 @@ make_G <- function(group) {
 aggregate_io <- function(model, group) {
   G <- make_G(group)
   if (nrow(G) != model$n) stop("group length must match industries")
-  io_model(t(G) %*% model$Z %*% G, as.vector(t(G) %*% model$f))
+  Z <- t(G) %*% model$Z %*% G; f <- as.vector(t(G) %*% model$f)
+  if (inherits(model, "agg_bias_price")) price_model(Z, f, model$shock_sd) else io_model(Z, f)
 }
 
 bias_matrix <- function(model, group) {
   agg <- aggregate_io(model, group); G <- make_G(group)
+  if (inherits(model, "agg_bias_price")) {
+    weighted_sum <- sweep(t(G), 2, model$x, "*")
+    W <- sweep(weighted_sum, 1, agg$x, "/")
+    return(weighted_sum %*% t(model$L) - sweep(t(agg$L) %*% W, 1, agg$x, "*"))
+  }
   t(G) %*% model$L - agg$L %*% t(G)
 }
 
-expected_bias <- function(model, group, mu=NULL, covariance=NULL, weights=NULL) {
+price_response <- function(model, shocks, group=NULL, aggregated=FALSE, monetary=FALSE) {
+  if (!inherits(model, "agg_bias_price")) stop("model must be a price_model result")
+  vector_input <- is.null(dim(shocks))
+  shocks <- if (vector_input) matrix(shocks, nrow=1) else as.matrix(shocks)
+  if (!.finite(shocks) || ncol(shocks) != model$n)
+    stop("shocks must be a vector or rows of unit-cost shocks matching industries")
+  if (is.null(group)) {
+    if (aggregated) stop("aggregated=TRUE requires group")
+    operator <- t(model$L); output <- model$x
+  } else {
+    agg <- aggregate_io(model, group)
+    W <- sweep(sweep(t(make_G(group)), 2, model$x, "*"), 1, agg$x, "/")
+    operator <- if (aggregated) t(agg$L) %*% W else W %*% t(model$L)
+    output <- agg$x
+  }
+  result <- shocks %*% t(operator)
+  if (monetary) result <- sweep(result, 2, output, "*")
+  if (vector_input) as.vector(result) else result
+}
+
+.prepare_objective <- function(model, mu, covariance, weights) {
   n <- model$n
   if (is.null(mu)) mu <- numeric(n)
-  if (is.null(covariance)) covariance <- diag(model$f^2, n)
+  if (is.null(covariance)) covariance <- if (inherits(model, "agg_bias_price"))
+    diag(model$shock_sd^2, n) else diag(model$f^2, n)
   S <- as.matrix(covariance)
   if (!.finite(mu) || length(mu) != n || !.finite(S) || !identical(dim(S), c(n,n)))
     stop("Shock moments have incorrect dimensions or nonfinite values")
   if (!isTRUE(all.equal(S, t(S), tolerance=1e-8)) ||
       min(eigen(S, symmetric=TRUE, only.values=TRUE)$values) < -1e-10 * max(1, norm(S, "2")))
     stop("covariance must be symmetric positive semidefinite")
-  M <- bias_matrix(model, group)
-  if (!is.null(weights)) {
-    if (!.finite(weights) || length(weights) != n || any(weights < 0)) stop("Invalid priority weights")
-    G <- make_G(group)
-    w <- vapply(seq_len(ncol(G)), function(j) max(weights[G[,j] == 1]), numeric(1))
-    M <- sweep(M, 1, sqrt(w), "*")
+  if (!is.null(weights) && (!.finite(weights) || length(weights) != n || any(weights < 0)))
+    stop("Invalid priority weights")
+  function(group) {
+    M <- bias_matrix(model, group)
+    if (!is.null(weights)) {
+      G <- make_G(group)
+      w <- vapply(seq_len(ncol(G)), function(j) max(weights[G[,j] == 1]), numeric(1))
+      M <- sweep(M, 1, sqrt(w), "*")
+    }
+    max(0, sum((M %*% mu)^2) + sum((M %*% S) * M))
   }
-  max(0, sum((M %*% mu)^2) + sum((M %*% S) * M))
+}
+
+expected_bias <- function(model, group, mu=NULL, covariance=NULL, weights=NULL) {
+  .prepare_objective(model, mu, covariance, weights)(group)
 }
 
 bias_share <- function(model, group, shocks) {
   shocks <- as.matrix(shocks)
   if (!.finite(shocks) || ncol(shocks) != model$n) stop("shocks must have draws in rows")
-  truth <- shocks %*% t(model$L) %*% make_G(group)
+  truth <- if (inherits(model, "agg_bias_price"))
+    price_response(model, shocks, group, monetary=TRUE) else
+    shocks %*% t(model$L) %*% make_G(group)
   denom <- rowSums(abs(truth))
   result <- rowSums(abs(shocks %*% t(bias_matrix(model, group)))) / denom
   result[denom == 0] <- NA_real_
@@ -101,11 +147,12 @@ optimize_aggregation <- function(model, k, mu=NULL, covariance=NULL,
     if (!found) stop("No feasible start in 1000 attempts; not proof of infeasibility")
   }
   if (!length(starts)) stop("Provide starts or n_random > 0")
+  objective <- .prepare_objective(model, mu, covariance, weights)
   runs <- lapply(starts, function(a) {
     if (!.finite(a) || length(a) != n || !setequal(a, seq_len(k)) || !valid(a)) stop("Invalid starting partition")
     # Supplied starts need not label closed blocks 1..p.
     movable_groups <- setdiff(seq_len(k), vapply(closed, function(b) a[b[1]], numeric(1)))
-    loss <- expected_bias(model, a, mu, covariance, weights); history <- loss
+    loss <- objective(a); history <- loss
     for (pass in seq_len(max_pass)) {
       improved <- FALSE
       for (unit in units) {
@@ -115,7 +162,7 @@ optimize_aggregation <- function(model, k, mu=NULL, covariance=NULL,
         for (g in setdiff(movable_groups, old)) {
           trial <- a; trial[unit] <- g
           if (!valid(trial)) next
-          value <- expected_bias(model, trial, mu, covariance, weights)
+          value <- objective(trial)
           if (value < loss - tolerance) { loss <- value; target <- g }
         }
         if (target != old) { a[unit] <- target; improved <- TRUE }
@@ -126,7 +173,8 @@ optimize_aggregation <- function(model, k, mu=NULL, covariance=NULL,
     list(group=a, loss=loss, converged=!improved, passes=pass, history=history)
   })
   best <- runs[[which.min(vapply(runs, function(r) r$loss, numeric(1)))]]
-  structure(list(group=best$group, loss=best$loss, rms_bias=sqrt(best$loss), runs=runs),
+  structure(list(group=best$group, loss=best$loss, rms_bias=sqrt(best$loss), runs=runs,
+                 model_type=model$model_type),
             class="agg_bias_fit")
 }
 
@@ -138,6 +186,6 @@ aggregation_frontier <- function(model, ks, mu=NULL, covariance=NULL, ...) {
   previous <- rms[-length(rms)]
   gain <- c(NA_real_, ifelse(previous == 0, NA_real_, 100 * (previous-rms[-1])/previous))
   structure(list(table=data.frame(k=ks, rms_bias=rms, best_so_far=cummin(rms),
-                                 marginal_gain_pct=gain), fits=fits),
+                                 marginal_gain_pct=gain), fits=fits, model_type=model$model_type),
             class="agg_bias_frontier")
 }

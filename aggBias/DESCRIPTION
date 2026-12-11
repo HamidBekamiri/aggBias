@@ -1,12 +1,13 @@
 Package: aggBias
 Type: Package
 Title: Shock-Aware Input-Output Aggregation
-Version: 0.2.0
+Version: 0.3.0
 Authors@R: person("Package", "Authors", role = c("aut", "cre"), email = "maintainer@example.org")
 Description: Computes exact input-output aggregation bias and searches for low
     expected squared bias partitions using multistart greedy local search.
     Supports shock moments, hard constraints, priorities, sector-count frontiers,
-    elbow and bias-threshold selection, and diagnostic plots.
+    elbow and bias-threshold selection, and diagnostic plots. Includes quantity
+    and Leontief price models with output-weighted unit-cost shock aggregation.
 Imports: graphics, grDevices, utils
 License: file LICENSE
 Encoding: UTF-8

@@ -9,7 +9,7 @@
   ylab = NULL, ...)
 \method{plot}{agg_bias_fit}(x, main = "Search convergence",
   xlab = "Completed search passes",
-  ylab = "RMS aggregation bias (input units)",
+  ylab = NULL,
   legend = length(x$runs) <= 8L, ...)
 }
 \arguments{

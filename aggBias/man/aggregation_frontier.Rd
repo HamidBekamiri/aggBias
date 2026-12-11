@@ -4,9 +4,9 @@
 \description{Shock-aware input-output aggregation using the manuscript expected squared error objective.}
 \usage{aggregation_frontier(model, ks, mu = NULL, covariance = NULL, ...)}
 \arguments{
-\item{model}{An io_model result.}
+\item{model}{An io_model or price_model result; the frontier searches its corresponding objective.}
 \item{mu}{Mean level shock; NULL uses zero.}
-\item{covariance}{Shock covariance; NULL uses diag(f squared).}
+\item{covariance}{Shock covariance; NULL uses the model's default. See price_model for unit-cost shock conventions.}
 \item{ks}{Candidate group counts.}
 \item{...}{Additional arguments to optimize_aggregation.}
 }

@@ -1,0 +1,72 @@
+"code","industry","group"
+"111CA","Farms",1
+"113FF","Forestry, fishing, and related activities",3
+"211","Oil and gas extraction",1
+"212","Mining, except oil and gas",1
+"213","Support activities for mining",4
+"22","Utilities",5
+"23","Construction",2
+"321","Wood products",3
+"327","Nonmetallic mineral products",1
+"331","Primary metals",1
+"332","Fabricated metal products",1
+"333","Machinery",4
+"334","Computer and electronic products",5
+"335","Electrical equipment, appliances, and components",5
+"3361MV","Motor vehicles, bodies and trailers, and parts",5
+"3364OT","Other transportation equipment",4
+"337","Furniture and related products",4
+"339","Miscellaneous manufacturing",4
+"311FT","Food and beverage and tobacco products",5
+"313TT","Textile mills and textile product mills",4
+"315AL","Apparel and leather and allied products",2
+"322","Paper products",3
+"323","Printing and related support activities",1
+"324","Petroleum and coal products",4
+"325","Chemical products",5
+"326","Plastics and rubber products",1
+"42","Wholesale trade",5
+"441","Motor vehicle and parts dealers",4
+"445","Food and beverage stores",4
+"452","General merchandise stores",4
+"4A0","Other retail",2
+"481","Air transportation",4
+"482","Rail transportation",1
+"483","Water transportation",4
+"484","Truck transportation",5
+"485","Transit and ground passenger transportation",4
+"486","Pipeline transportation",4
+"487OS","Other transportation and support activities",1
+"493","Warehousing and storage",1
+"511","Publishing industries, except internet (includes software)",4
+"512","Motion picture and sound recording industries",3
+"513","Broadcasting and telecommunications",5
+"514","Data processing, internet publishing, and other information services",5
+"521CI","Federal Reserve banks, credit intermediation, and related activities",5
+"523","Securities, commodity contracts, and investments",5
+"524","Insurance carriers and related activities",3
+"525","Funds, trusts, and other financial vehicles",2
+"HS","Housing",2
+"ORE","Other real estate",1
+"532RL","Rental and leasing services and lessors of intangible assets",5
+"5411","Legal services",5
+"5415","Computer systems design and related services",4
+"5412OP","Miscellaneous professional, scientific, and technical services",5
+"55","Management of companies and enterprises",1
+"561","Administrative and support services",1
+"562","Waste management and remediation services",1
+"61","Educational services",2
+"621","Ambulatory health care services",2
+"622","Hospitals",2
+"623","Nursing and residential care facilities",4
+"624","Social assistance",2
+"711AS","Performing arts, spectator sports, museums, and related activities",3
+"713","Amusements, gambling, and recreation industries",5
+"721","Accommodation",4
+"722","Food services and drinking places",4
+"81","Other services, except government",4
+"GFGD","Federal general government (defense)",2
+"GFGN","Federal general government (nondefense)",2
+"GFE","Federal government enterprises",1
+"GSLG","State and local general government",2
+"GSLE","State and local government enterprises",5

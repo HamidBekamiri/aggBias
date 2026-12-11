@@ -1,4 +1,6 @@
 export(io_model)
+export(price_model)
+export(price_response)
 export(make_G)
 export(aggregate_io)
 export(bias_matrix)
